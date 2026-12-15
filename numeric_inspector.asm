@@ -13,7 +13,7 @@ section .data
 section .bss
     ; Part B AND Part C 
     section .bss
-    ; Part B：用来保存加载后数值的变量
+    ; Part B
     saved_byte     resq 1
     saved_word     resq 1
     saved_dword    resq 1
@@ -21,7 +21,7 @@ section .bss
     saved_first    resq 1
     saved_second   resq 1
 
-    ; Part C：用来保存算术运算结果的变量
+    ; Part C
     sum_result     resq 1
     sub_result     resq 1
     mul_result     resq 1
@@ -34,7 +34,7 @@ section .text
 
 main:
     mov rbp, rsp; for correct debugging
-    ; Part B 和 Part C 的指令写这里
+    ; Part B 和 Part C 
     ; Part B
         
     movzx rax, byte [byte_value]
@@ -73,8 +73,8 @@ main:
 
     ; 4. Unsigned Division: 125 / 8 -> Quotient: 15, Remainder: 5
     mov  rax, [first_number]
-    xor  rdx, rdx               ; 清零 rdx（DIV 必须步骤）
-    div  qword [second_number]  ; rax = 商(15), rdx = 余数(5)
+    xor  rdx, rdx               ; 
+    div  qword [second_number]  ;
     mov  [div_quotient], rax
     mov  [div_remainder], rdx
 
@@ -84,6 +84,5 @@ main:
     mov  [signed_sum], rax
     
 
-    ; 程序正常结束（返回 0）
     xor eax, eax
     ret
