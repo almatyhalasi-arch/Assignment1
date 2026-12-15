@@ -1,4 +1,34 @@
-# Assignment1
+# Assignment 1: Numeric Data Inspector
+
+## A. Project Overview
+This project is a small x86-64 NASM assembly program (`src/numeric_inspector.asm`) created in SASM. The purpose of the Numeric Data Inspector is to show how different integer sizes (`byte`, `word`, `dword`, `qword`) are declared in memory, loaded into 64-bit CPU registers, saved back into `.bss` memory, and used in basic arithmetic operations (`ADD`, `SUB`, `IMUL`, `DIV`) as well as signed addition.
+
+## B. Environment and Program Structure
+- **IDE:** SASM
+- **Assembler:** NASM (Intel syntax)
+- **Architecture:** x86-64 (`x64` mode)
+
+The program is divided into three main sections:
+- `section .data`: Stores initialized variables (`byte_value`, `word_value`, `dword_value`, `qword_value`, `first_number`, `second_number`, `signed_number`) and the constant `MULTIPLIER equ 3`.
+- `section .bss`: Reserves uninitialized memory (`resq 1`) to store the transferred values and arithmetic results.
+- `section .text`: Contains the executable instructions. The entry point is defined with `global main` and `main:`.
+
+In assembly, **memory** stores variables persistently, while **registers** (`RAX`, `RDX`, etc.) act as fast temporary storage inside the CPU where values must be loaded before calculations can be performed.
+
+## C. Data Representation
+
+### Declared Variables and Sizes
+| Variable / Constant | Directive | Size (Bytes) | Initial Value |
+|---|---|---|---|
+| `byte_value` | `db` | 1 | `0x2A` (42) |
+| `word_value` | `dw` | 2 | `0x1234` |
+| `dword_value` | `dd` | 4 | `0x12345678` |
+| `qword_value` | `dq` | 8 | `0x1122334455667788` |
+| `first_number` | `dq` | 8 | `125` |
+| `second_number` | `dq` | 8 | `8` |
+| `signed_number` | `dq` | 8 | `-37` |
+| `MULTIPLIER` | `equ` | 0 (constant) | `3` |
+
 ### Data Representation Analysis
 
 1. **What is the difference between binary, decimal, and hexadecimal number systems?**
@@ -48,3 +78,35 @@
 10. **What is the role of the instruction pointer and general-purpose registers in program execution?**
     - The **instruction pointer (`RIP`)** holds the address of the next instruction the CPU will execute, so it controls the order of the program.
     - **General-purpose registers** (`RAX`, `RBX`, `RCX`, `RDX`, etc.) are used to hold data, addresses, and temporary results during calculations (for example, `DIV` uses `RAX` for the quotient and `RDX` for the remainder).
+
+## D. Implementation and Results
+
+### Instructions Used
+- **Data Transfer:** `MOV` (for 64-bit transfers and 32-bit `EAX` loads) and `MOVZX` (for zero-extending 8-bit and 16-bit values into 64-bit `RAX`).
+- **Arithmetic:** `ADD`, `SUB`, `IMUL`, `DIV`, and `XOR` (used to clear `RDX` before unsigned `DIV`).
+
+### Expected vs. Actual Results
+| Operation | Instruction | Expected Result | Actual Result |
+|---|---|---|---|
+| Addition (`125 + 8`) | `ADD` | `133` | `133` |
+| Subtraction (`125 - 8`) | `SUB` | `117` | `117` |
+| Multiplication (`125 * 8`) | `IMUL` | `1000` | `1000` |
+| Unsigned Division (`125 / 8`) | `DIV` | Quotient: `15`, Remainder: `5` | Quotient: `15`, Remainder: `5` |
+| Signed Addition (`-37 + 8`) | `ADD` | `-29` (`0xFFFFFFFFFFFFFFE3`) | `-29` (`0xFFFFFFFFFFFFFFE3`) |
+
+### Verification Screenshots
+![Memory Results in SASM](docs/screenshots/memory_results.png)
+
+![Registers in SASM](docs/screenshots/registers.png)
+
+## E. Instructions to Assemble and Run
+1. Open **SASM** and go to **Settings -> Build**.
+2. Select **Mode:** `x64` and **Assembler:** `NASM`.
+3. Open `src/numeric_inspector.asm`.
+4. Click **Build** (`Ctrl + F9`) to assemble and link the program.
+5. Click **Debug** (`F5`), place a breakpoint on `xor eax, eax`, and open **Debug -> Show registers** and **Debug -> Show memory** to inspect the register and memory values.
+
+## F. Reflection
+In this assignment, I learned the basic layout of an x86-64 NASM program (`.data`, `.bss`, and `.text`) and how data moves between memory and CPU registers. In high-level languages, adding or dividing numbers takes one simple line, whereas in assembly I had to load values into registers first, match the right operand sizes (`byte`, `word`, `dword`, `qword`), and clear `RDX` with `xor rdx, rdx` before running `DIV`.
+
+The hardest part for me at first was figuring out how to inspect `.bss` variables in the SASM debugger and understanding why `MOVZX` is required for 8-bit and 16-bit values. Once I set the breakpoint at the end of `main` and watched the memory values update, seeing results like `133`, `15`, `5`, and `-29` made the concepts much easier to understand.
